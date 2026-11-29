@@ -1,0 +1,68 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "description": "Three storage accounts whose names use the ARM take function: take of a literal, take capping a concat+uniqueString at the 24-char storage limit, and take extracting the first N chars of uniqueString."
+  },
+  "resources": [
+    {
+      "comments": "TAKE of a literal string: first 14 chars of 'ohadcatakesample0001'",
+      "type": "Microsoft.Storage/storageAccounts",
+      "apiVersion": "2023-01-01",
+      "name": "[take('ohadcatakesample0001', 14)]",
+      "location": "[resourceGroup().location]",
+      "sku": { "name": "Standard_LRS" },
+      "kind": "StorageV2",
+      "properties": {
+        "minimumTlsVersion": "TLS1_2",
+        "supportsHttpsTrafficOnly": true,
+        "allowBlobPublicAccess": false,
+        "publicNetworkAccess": "Disabled"
+      }
+    },
+    {
+      "comments": "TAKE capping a concat+uniqueString at 24 chars (the canonical use)",
+      "type": "Microsoft.Storage/storageAccounts",
+      "apiVersion": "2023-01-01",
+      "name": "[take(concat('ohadcatakefull', uniqueString(resourceGroup().id)), 24)]",
+      "location": "[resourceGroup().location]",
+      "sku": { "name": "Standard_LRS" },
+      "kind": "StorageV2",
+      "properties": {
+        "minimumTlsVersion": "TLS1_2",
+        "supportsHttpsTrafficOnly": true,
+        "allowBlobPublicAccess": false,
+        "publicNetworkAccess": "Disabled"
+      }
+    },
+    {
+      "comments": "TAKE first 10 chars of uniqueString, then prefix with concat",
+      "type": "Microsoft.Storage/storageAccounts",
+      "apiVersion": "2023-01-01",
+      "name": "[concat('ohadcatk', take(uniqueString(resourceGroup().id), 10))]",
+      "location": "[resourceGroup().location]",
+      "sku": { "name": "Standard_LRS" },
+      "kind": "StorageV2",
+      "properties": {
+        "minimumTlsVersion": "TLS1_2",
+        "supportsHttpsTrafficOnly": true,
+        "allowBlobPublicAccess": false,
+        "publicNetworkAccess": "Disabled"
+      }
+    }
+  ],
+  "outputs": {
+    "nameTakeLiteral": {
+      "type": "string",
+      "value": "[take('ohadcatakesample0001', 14)]"
+    },
+    "nameTakeCap24": {
+      "type": "string",
+      "value": "[take(concat('ohadcatakefull', uniqueString(resourceGroup().id)), 24)]"
+    },
+    "nameTakeFirst10": {
+      "type": "string",
+      "value": "[concat('ohadcatk', take(uniqueString(resourceGroup().id), 10))]"
+    }
+  }
+}
