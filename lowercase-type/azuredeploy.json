@@ -1,0 +1,41 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "description": "Resources whose 'type' is written in all lowercase (microsoft.storage/storageaccounts, microsoft.managedidentity/userassignedidentities). ARM treats resource types case-insensitively, so these deploy the same as the canonical PascalCase types."
+  },
+  "resources": [
+    {
+      "comments": "Lowercase type: microsoft.storage/storageaccounts",
+      "type": "microsoft.storage/storageaccounts",
+      "apiVersion": "2023-01-01",
+      "name": "[concat('ohadcalc', uniqueString(resourceGroup().id))]",
+      "location": "[resourceGroup().location]",
+      "sku": { "name": "Standard_LRS" },
+      "kind": "StorageV2",
+      "properties": {
+        "minimumTlsVersion": "TLS1_2",
+        "supportsHttpsTrafficOnly": true,
+        "allowBlobPublicAccess": false,
+        "publicNetworkAccess": "Disabled"
+      }
+    },
+    {
+      "comments": "Lowercase type: microsoft.managedidentity/userassignedidentities",
+      "type": "microsoft.managedidentity/userassignedidentities",
+      "apiVersion": "2023-01-31",
+      "name": "lowercase-type-id",
+      "location": "[resourceGroup().location]"
+    }
+  ],
+  "outputs": {
+    "storageName": {
+      "type": "string",
+      "value": "[concat('ohadcalc', uniqueString(resourceGroup().id))]"
+    },
+    "identityName": {
+      "type": "string",
+      "value": "lowercase-type-id"
+    }
+  }
+}
