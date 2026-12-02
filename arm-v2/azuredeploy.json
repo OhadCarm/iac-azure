@@ -1,0 +1,66 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "languageVersion": "2.0",
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "description": "ARM template language version 2.0: 'resources' is a symbolic-named object (not an array), parameters can use user-defined types from 'definitions', and resources are referenced by symbolic name."
+  },
+  "definitions": {
+    "environmentType": {
+      "type": "string",
+      "allowedValues": [ "dev", "test", "prod" ],
+      "metadata": { "description": "User-defined type (a language-2.0 feature)." }
+    }
+  },
+  "parameters": {
+    "project": {
+      "type": "string",
+      "defaultValue": "contoso"
+    },
+    "environment": {
+      "$ref": "#/definitions/environmentType",
+      "defaultValue": "dev"
+    },
+    "location": {
+      "type": "string",
+      "defaultValue": "[resourceGroup().location]"
+    }
+  },
+  "variables": {
+    "storageAccountName": "[toLower(take(concat(parameters('project'), 'armv2', uniqueString(resourceGroup().id)), 24))]"
+  },
+  "resources": {
+    "storageAccount": {
+      "type": "Microsoft.Storage/storageAccounts",
+      "apiVersion": "2023-01-01",
+      "name": "[variables('storageAccountName')]",
+      "location": "[parameters('location')]",
+      "sku": { "name": "Standard_LRS" },
+      "kind": "StorageV2",
+      "tags": {
+        "environment": "[parameters('environment')]",
+        "language": "arm-v2"
+      },
+      "properties": {
+        "minimumTlsVersion": "TLS1_2",
+        "supportsHttpsTrafficOnly": true,
+        "allowBlobPublicAccess": false,
+        "publicNetworkAccess": "Disabled"
+      }
+    }
+  },
+  "outputs": {
+    "storageAccountName": {
+      "type": "string",
+      "value": "[variables('storageAccountName')]"
+    },
+    "storageAccountId": {
+      "type": "string",
+      "value": "[resourceId('Microsoft.Storage/storageAccounts', variables('storageAccountName'))]"
+    },
+    "primaryBlobEndpoint": {
+      "type": "string",
+      "value": "[reference('storageAccount').primaryEndpoints.blob]"
+    }
+  }
+}
