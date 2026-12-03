@@ -8,3 +8,9 @@
 deployments/
 Deployment-*/
 ExportedTemplate-*/
+
+# Terraform (state can contain secrets; .terraform.lock.hcl is intentionally kept)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
