@@ -38,8 +38,7 @@
       "sku": { "name": "Standard_LRS" },
       "kind": "StorageV2",
       "tags": {
-        "environment": "[parameters('environment')]",
-        "language": "arm-v2"
+        "environment": "[parameters('environment')]"
       },
       "properties": {
         "minimumTlsVersion": "TLS1_2",

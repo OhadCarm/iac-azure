@@ -20,7 +20,6 @@ resource storageAccount 'Microsoft.Storage/storageAccounts@2023-01-01' = {
   kind: 'StorageV2'
   tags: {
     environment: environment
-    language: 'bicep'
   }
   properties: {
     minimumTlsVersion: 'TLS1_2'
