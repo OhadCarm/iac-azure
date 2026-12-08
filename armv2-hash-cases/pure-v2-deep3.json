@@ -1,0 +1,89 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "languageVersion": "2.0",
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "description": "Pure v2, inner scope, 3 levels deep: languageVersion 2.0 parent -> v2 level-1 -> v2 level-2, storage account at the leaf."
+  },
+  "parameters": {
+    "project": { "type": "string", "defaultValue": "contoso", "maxLength": 11 },
+    "location": { "type": "string", "defaultValue": "[resourceGroup().location]" }
+  },
+  "variables": {
+    "salt": "[uniqueString(resourceGroup().id)]",
+    "storageAccountName": "[toLower(take(concat(parameters('project'), 'v2deep', variables('salt')), 24))]"
+  },
+  "resources": {
+    "level1": {
+      "type": "Microsoft.Resources/deployments",
+      "apiVersion": "2022-09-01",
+      "name": "hc-pure-v2-deep3-level1",
+      "properties": {
+        "mode": "Incremental",
+        "expressionEvaluationOptions": { "scope": "inner" },
+        "parameters": {
+          "storageAccountName": { "value": "[variables('storageAccountName')]" },
+          "location": { "value": "[parameters('location')]" }
+        },
+        "template": {
+          "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+          "languageVersion": "2.0",
+          "contentVersion": "1.0.0.0",
+          "parameters": {
+            "storageAccountName": { "type": "string" },
+            "location": { "type": "string" }
+          },
+          "resources": {
+            "level2": {
+              "type": "Microsoft.Resources/deployments",
+              "apiVersion": "2022-09-01",
+              "name": "hc-pure-v2-deep3-level2",
+              "properties": {
+                "mode": "Incremental",
+                "expressionEvaluationOptions": { "scope": "inner" },
+                "parameters": {
+                  "storageAccountName": { "value": "[parameters('storageAccountName')]" },
+                  "location": { "value": "[parameters('location')]" }
+                },
+                "template": {
+                  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+                  "languageVersion": "2.0",
+                  "contentVersion": "1.0.0.0",
+                  "parameters": {
+                    "storageAccountName": { "type": "string" },
+                    "location": { "type": "string" }
+                  },
+                  "resources": {
+                    "storageAccount": {
+                      "type": "Microsoft.Storage/storageAccounts",
+                      "apiVersion": "2023-01-01",
+                      "name": "[parameters('storageAccountName')]",
+                      "location": "[parameters('location')]",
+                      "sku": { "name": "Standard_LRS" },
+                      "kind": "StorageV2",
+                      "properties": {
+                        "minimumTlsVersion": "TLS1_2",
+                        "supportsHttpsTrafficOnly": true,
+                        "allowBlobPublicAccess": false,
+                        "publicNetworkAccess": "Disabled"
+                      }
+                    }
+                  },
+                  "outputs": {
+                    "storageAccountName": { "type": "string", "value": "[parameters('storageAccountName')]" }
+                  }
+                }
+              }
+            }
+          },
+          "outputs": {
+            "storageAccountName": { "type": "string", "value": "[reference('level2').outputs.storageAccountName.value]" }
+          }
+        }
+      }
+    }
+  },
+  "outputs": {
+    "storageAccountName": { "type": "string", "value": "[reference('level1').outputs.storageAccountName.value]" }
+  }
+}
