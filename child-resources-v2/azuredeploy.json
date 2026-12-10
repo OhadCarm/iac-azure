@@ -1,0 +1,53 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "languageVersion": "2.0",
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "description": "T3 - v2 (languageVersion 2.0) child resources. v2 forbids nested resources arrays under a symbolic resource, so parent->child is expressed as SEPARATE symbolic resources: full type path + full 'parentName/childName' name + dependsOn on the parent's symbolic name. Storage account + blobServices/default + two containers. Name functions used: concat, uniqueString, resourceGroup, format, variables."
+  },
+  "parameters": {
+    "location": { "type": "string", "defaultValue": "[resourceGroup().location]" }
+  },
+  "variables": {
+    "storageAccountName": "[concat('ohadcav2c', uniqueString(resourceGroup().id))]"
+  },
+  "resources": {
+    "storageAccount": {
+      "type": "Microsoft.Storage/storageAccounts",
+      "apiVersion": "2023-01-01",
+      "name": "[variables('storageAccountName')]",
+      "location": "[parameters('location')]",
+      "sku": { "name": "Standard_LRS" },
+      "kind": "StorageV2",
+      "properties": {
+        "minimumTlsVersion": "TLS1_2",
+        "supportsHttpsTrafficOnly": true,
+        "allowBlobPublicAccess": false,
+        "publicNetworkAccess": "Disabled"
+      }
+    },
+    "blobService": {
+      "type": "Microsoft.Storage/storageAccounts/blobServices",
+      "apiVersion": "2023-01-01",
+      "name": "[format('{0}/default', variables('storageAccountName'))]",
+      "dependsOn": [ "storageAccount" ]
+    },
+    "containerAppData": {
+      "type": "Microsoft.Storage/storageAccounts/blobServices/containers",
+      "apiVersion": "2023-01-01",
+      "name": "[format('{0}/default/app-data', variables('storageAccountName'))]",
+      "dependsOn": [ "blobService" ],
+      "properties": { "publicAccess": "None" }
+    },
+    "containerLogs": {
+      "type": "Microsoft.Storage/storageAccounts/blobServices/containers",
+      "apiVersion": "2023-01-01",
+      "name": "[format('{0}/default/logs', variables('storageAccountName'))]",
+      "dependsOn": [ "blobService" ],
+      "properties": { "publicAccess": "None" }
+    }
+  },
+  "outputs": {
+    "storageAccountName": { "type": "string", "value": "[variables('storageAccountName')]" }
+  }
+}
