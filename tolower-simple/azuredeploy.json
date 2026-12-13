@@ -1,0 +1,40 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "description": "Simple (non-nested) storage account whose name uses toLower(concat('toLowerImp', parameters('nameSuffix'))). The uppercase letters in 'toLowerImp' and the suffix are lowercased by toLower into a valid storage account name. For verifying a toLower resolver implementation."
+  },
+  "parameters": {
+    "nameSuffix": {
+      "type": "string",
+      "defaultValue": "Dev01",
+      "metadata": { "description": "Appended to the 'toLowerImp' literal; the whole thing is lowercased by toLower." }
+    },
+    "location": {
+      "type": "string",
+      "defaultValue": "[resourceGroup().location]"
+    }
+  },
+  "resources": [
+    {
+      "type": "Microsoft.Storage/storageAccounts",
+      "apiVersion": "2023-01-01",
+      "name": "[toLower(concat('toLowerImp', parameters('nameSuffix')))]",
+      "location": "[parameters('location')]",
+      "sku": { "name": "Standard_LRS" },
+      "kind": "StorageV2",
+      "properties": {
+        "minimumTlsVersion": "TLS1_2",
+        "supportsHttpsTrafficOnly": true,
+        "allowBlobPublicAccess": false,
+        "publicNetworkAccess": "Disabled"
+      }
+    }
+  ],
+  "outputs": {
+    "storageAccountName": {
+      "type": "string",
+      "value": "[toLower(concat('toLowerImp', parameters('nameSuffix')))]"
+    }
+  }
+}
