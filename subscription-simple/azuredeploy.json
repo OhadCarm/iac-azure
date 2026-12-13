@@ -1,0 +1,52 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "description": "Two simple (non-nested) storage accounts whose names use the subscription() function: one via subscription().subscriptionId, one via subscription().id. Each is wrapped in uniqueString to make a valid storage name (the raw GUID/path aren't valid names). For verifying a subscription() resolver."
+  },
+  "parameters": {
+    "location": { "type": "string", "defaultValue": "[resourceGroup().location]" }
+  },
+  "resources": [
+    {
+      "comments": "name uses subscription().subscriptionId",
+      "type": "Microsoft.Storage/storageAccounts",
+      "apiVersion": "2023-01-01",
+      "name": "[concat('subscrid', uniqueString(subscription().subscriptionId))]",
+      "location": "[parameters('location')]",
+      "sku": { "name": "Standard_LRS" },
+      "kind": "StorageV2",
+      "properties": {
+        "minimumTlsVersion": "TLS1_2",
+        "supportsHttpsTrafficOnly": true,
+        "allowBlobPublicAccess": false,
+        "publicNetworkAccess": "Disabled"
+      }
+    },
+    {
+      "comments": "name uses subscription().id",
+      "type": "Microsoft.Storage/storageAccounts",
+      "apiVersion": "2023-01-01",
+      "name": "[concat('subfull', uniqueString(subscription().id))]",
+      "location": "[parameters('location')]",
+      "sku": { "name": "Standard_LRS" },
+      "kind": "StorageV2",
+      "properties": {
+        "minimumTlsVersion": "TLS1_2",
+        "supportsHttpsTrafficOnly": true,
+        "allowBlobPublicAccess": false,
+        "publicNetworkAccess": "Disabled"
+      }
+    }
+  ],
+  "outputs": {
+    "nameFromSubscriptionId": {
+      "type": "string",
+      "value": "[concat('subscrid', uniqueString(subscription().subscriptionId))]"
+    },
+    "nameFromId": {
+      "type": "string",
+      "value": "[concat('subfull', uniqueString(subscription().id))]"
+    }
+  }
+}
