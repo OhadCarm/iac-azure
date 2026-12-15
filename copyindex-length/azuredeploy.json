@@ -1,0 +1,33 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "variables": {
+    "zones": [
+      "alpha",
+      "bravo",
+      "charlie"
+    ],
+    "baseName": "[concat('cl', uniqueString(resourceGroup().id))]"
+  },
+  "resources": [
+    {
+      "type": "Microsoft.Storage/storageAccounts",
+      "apiVersion": "2023-01-01",
+      "name": "[concat(variables('baseName'), copyIndex(), length(variables('zones')))]",
+      "location": "[resourceGroup().location]",
+      "sku": {
+        "name": "Standard_LRS"
+      },
+      "kind": "StorageV2",
+      "properties": {
+        "minimumTlsVersion": "TLS1_2",
+        "allowBlobPublicAccess": false,
+        "publicNetworkAccess": "Disabled"
+      },
+      "copy": {
+        "name": "storageLoop",
+        "count": "[length(variables('zones'))]"
+      }
+    }
+  ]
+}
