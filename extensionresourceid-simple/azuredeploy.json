@@ -1,0 +1,79 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "principalId": {
+      "type": "string",
+      "defaultValue": "f244fa2e-0254-44de-8b43-8021328dca8a",
+      "metadata": {
+        "description": "AAD object ID that receives the role assignments on the storage account."
+      }
+    }
+  },
+  "variables": {
+    "saName": "[concat('extrbac', uniqueString(resourceGroup().id))]",
+    "readerRoleId": "acdd72a7-3385-48ef-bd42-f606fba81ae7",
+    "blobReaderRoleId": "2a2b9908-6ea1-4ae2-8e65-a410df84e7d1",
+    "readerAssignmentName": "[guid(resourceId('Microsoft.Storage/storageAccounts', variables('saName')), parameters('principalId'), variables('readerRoleId'))]",
+    "blobReaderAssignmentName": "[guid(resourceId('Microsoft.Storage/storageAccounts', variables('saName')), parameters('principalId'), variables('blobReaderRoleId'))]"
+  },
+  "resources": [
+    {
+      "type": "Microsoft.Storage/storageAccounts",
+      "apiVersion": "2023-01-01",
+      "name": "[variables('saName')]",
+      "location": "[resourceGroup().location]",
+      "sku": {
+        "name": "Standard_LRS"
+      },
+      "kind": "StorageV2",
+      "tags": {
+        "readerRoleAssignmentId": "[extensionResourceId(resourceId('Microsoft.Storage/storageAccounts', variables('saName')), 'Microsoft.Authorization/roleAssignments', variables('readerAssignmentName'))]",
+        "blobReaderRoleAssignmentId": "[extensionResourceId(resourceId('Microsoft.Storage/storageAccounts', variables('saName')), 'Microsoft.Authorization/roleAssignments', variables('blobReaderAssignmentName'))]"
+      },
+      "properties": {
+        "minimumTlsVersion": "TLS1_2",
+        "allowBlobPublicAccess": false,
+        "publicNetworkAccess": "Disabled"
+      },
+      "resources": [
+        {
+          "type": "Microsoft.Authorization/roleAssignments",
+          "apiVersion": "2022-04-01",
+          "name": "[variables('readerAssignmentName')]",
+          "dependsOn": [
+            "[resourceId('Microsoft.Storage/storageAccounts', variables('saName'))]"
+          ],
+          "properties": {
+            "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', variables('readerRoleId'))]",
+            "principalId": "[parameters('principalId')]",
+            "principalType": "User"
+          }
+        },
+        {
+          "type": "Microsoft.Authorization/roleAssignments",
+          "apiVersion": "2022-04-01",
+          "name": "[variables('blobReaderAssignmentName')]",
+          "dependsOn": [
+            "[resourceId('Microsoft.Storage/storageAccounts', variables('saName'))]"
+          ],
+          "properties": {
+            "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', variables('blobReaderRoleId'))]",
+            "principalId": "[parameters('principalId')]",
+            "principalType": "User"
+          }
+        }
+      ]
+    }
+  ],
+  "outputs": {
+    "readerAssignmentId": {
+      "type": "string",
+      "value": "[extensionResourceId(resourceId('Microsoft.Storage/storageAccounts', variables('saName')), 'Microsoft.Authorization/roleAssignments', variables('readerAssignmentName'))]"
+    },
+    "blobReaderAssignmentId": {
+      "type": "string",
+      "value": "[extensionResourceId(resourceId('Microsoft.Storage/storageAccounts', variables('saName')), 'Microsoft.Authorization/roleAssignments', variables('blobReaderAssignmentName'))]"
+    }
+  }
+}
