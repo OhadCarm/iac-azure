@@ -6,14 +6,13 @@
       "alpha",
       "bravo",
       "charlie"
-    ],
-    "baseName": "[concat('cl', uniqueString(resourceGroup().id))]"
+    ]
   },
   "resources": [
     {
       "type": "Microsoft.Storage/storageAccounts",
       "apiVersion": "2023-01-01",
-      "name": "[concat(variables('baseName'), copyIndex(), length(variables('zones')))]",
+      "name": "[concat('length', length(variables('zones')), uniqueString(resourceGroup().id), copyIndex())]",
       "location": "[resourceGroup().location]",
       "sku": {
         "name": "Standard_LRS"

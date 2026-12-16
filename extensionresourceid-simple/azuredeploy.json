@@ -15,9 +15,16 @@
     "readerRoleId": "acdd72a7-3385-48ef-bd42-f606fba81ae7",
     "blobReaderRoleId": "2a2b9908-6ea1-4ae2-8e65-a410df84e7d1",
     "readerAssignmentName": "[guid(resourceId('Microsoft.Storage/storageAccounts', variables('saName')), parameters('principalId'), variables('readerRoleId'))]",
-    "blobReaderAssignmentName": "[guid(resourceId('Microsoft.Storage/storageAccounts', variables('saName')), parameters('principalId'), variables('blobReaderRoleId'))]"
+    "blobReaderAssignmentName": "[guid(resourceId('Microsoft.Storage/storageAccounts', variables('saName')), parameters('principalId'), variables('blobReaderRoleId'))]",
+    "identityName": "[concat('testextensionResourceId-', uniqueString(extensionResourceId(resourceId('Microsoft.Storage/storageAccounts', variables('saName')), 'Microsoft.Authorization/roleAssignments', variables('readerAssignmentName'))))]"
   },
   "resources": [
+    {
+      "type": "Microsoft.ManagedIdentity/userAssignedIdentities",
+      "apiVersion": "2023-01-31",
+      "name": "[variables('identityName')]",
+      "location": "[resourceGroup().location]"
+    },
     {
       "type": "Microsoft.Storage/storageAccounts",
       "apiVersion": "2023-01-01",
@@ -67,6 +74,10 @@
     }
   ],
   "outputs": {
+    "identityName": {
+      "type": "string",
+      "value": "[variables('identityName')]"
+    },
     "readerAssignmentId": {
       "type": "string",
       "value": "[extensionResourceId(resourceId('Microsoft.Storage/storageAccounts', variables('saName')), 'Microsoft.Authorization/roleAssignments', variables('readerAssignmentName'))]"

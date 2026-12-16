@@ -15,13 +15,29 @@ with `extensionResourceId`.
    `principalId`.
 3. **Role assignment** — built-in **Storage Blob Data Reader** on the storage
    account, granted to `principalId`.
+4. **User-assigned managed identity** `testextensionResourceId-<hash>` — its
+   **name** is built from `extensionResourceId` (free resource, exists only to
+   carry the function in a resource name).
 
 ## Where `extensionResourceId` is used
+- **In a resource name** (the managed identity):
+  ```
+  concat('testextensionResourceId-',
+         uniqueString(extensionResourceId(<storageAccountId>,
+                                          'Microsoft.Authorization/roleAssignments',
+                                          <readerAssignmentName>)))
+  ```
+  The resolved name always starts with `testextensionResourceId-`, so it is easy
+  to find. The 13-character suffix is a hash of the **full** extension resource
+  ID, so it only matches if `extensionResourceId` is resolved exactly.
+  The raw ID can't be concatenated into a name directly: it contains `/` and `.`
+  and is over 200 characters long, which no resource type accepts as a name.
+  The resolved name is also returned in the `identityName` output.
 - **Inside the storage-account resource** (`tags`): two tags
   (`readerRoleAssignmentId`, `blobReaderRoleAssignmentId`) store each role
   assignment's full ID, each computed with
   `extensionResourceId(<storageAccountId>, 'Microsoft.Authorization/roleAssignments', <name>)`.
-- **In both outputs**: each role assignment's full resource ID is returned via
+- **In the outputs**: each role assignment's full resource ID is returned via
   `extensionResourceId`.
 
 > Note: `extensionResourceId` cannot be used in a sibling resource's `dependsOn`
