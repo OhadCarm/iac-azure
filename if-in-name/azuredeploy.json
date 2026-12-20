@@ -1,0 +1,27 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "isProduction": {
+      "type": "bool",
+      "defaultValue": true,
+      "metadata": {
+        "description": "Drives the if() branch used in the resource name: true -> 'prod', false -> 'dev'."
+      }
+    }
+  },
+  "resources": [
+    {
+      "type": "Microsoft.ManagedIdentity/userAssignedIdentities",
+      "apiVersion": "2023-01-31",
+      "name": "[concat('ifFunction-', if(parameters('isProduction'), 'prod', 'dev'), '-', uniqueString(resourceGroup().id))]",
+      "location": "[resourceGroup().location]"
+    }
+  ],
+  "outputs": {
+    "resolvedName": {
+      "type": "string",
+      "value": "[concat('ifFunction-', if(parameters('isProduction'), 'prod', 'dev'), '-', uniqueString(resourceGroup().id))]"
+    }
+  }
+}
