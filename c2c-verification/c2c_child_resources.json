@@ -1,0 +1,35 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "resources": [
+    {
+      "type": "Microsoft.Network/networkSecurityGroups",
+      "apiVersion": "2023-09-01",
+      "name": "c2c-childres-nsg",
+      "location": "[resourceGroup().location]",
+      "properties": {
+        "securityRules": []
+      },
+      "resources": [
+        {
+          "properties": {
+            "priority": 100,
+            "direction": "Inbound",
+            "access": "Allow",
+            "protocol": "Tcp",
+            "sourcePortRange": "*",
+            "destinationPortRange": "443",
+            "sourceAddressPrefix": "*",
+            "destinationAddressPrefix": "*"
+          },
+          "name": "c2c-childres-rule",
+          "apiVersion": "2023-09-01",
+          "type": "securityRules",
+          "dependsOn": [
+            "[resourceId('Microsoft.Network/networkSecurityGroups', 'c2c-childres-nsg')]"
+          ]
+        }
+      ]
+    }
+  ]
+}

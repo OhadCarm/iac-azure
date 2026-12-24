@@ -1,0 +1,18 @@
+// c2c verification: ARM template with comments
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0", // version line comment
+  /* block comment before resources */
+  "resources": [
+    {
+      "type": "Microsoft.Network/networkSecurityGroups",
+      "apiVersion": "2023-09-01",
+      "name": "c2c-comments-nsg",
+      "location": "[resourceGroup().location]",
+      // comment inside the resource
+      "properties": {
+        "securityRules": []
+      }
+    }
+  ]
+}

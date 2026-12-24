@@ -1,0 +1,15 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "Resources": [
+    {
+      "Type": "Microsoft.Network/networkSecurityGroups",
+      "ApiVersion": "2023-09-01",
+      "Name": "c2c-keycasing-nsg",
+      "Location": "[resourceGroup().location]",
+      "Properties": {
+        "securityRules": []
+      }
+    }
+  ]
+}
